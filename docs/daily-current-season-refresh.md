@@ -6,7 +6,7 @@ The refresh fetches regular-season NBA player averages, recalculates the credit 
 
 1. In the Supabase SQL Editor, run `supabase/current-season-refresh.sql`. This installs the restricted RPC the sync script uses to switch seasons atomically.
 2. In GitHub repository Settings → Secrets and variables → Actions, add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Use the existing project URL and the service-role key; keep the key in Actions secrets only.
-3. Push the repository changes to `main`. GitHub Actions will then show **Refresh current NBA season stats**. Use **Run workflow** for a manual run.
+3. Push the repository changes to `main`. GitHub Actions will then show **Refresh current NBA season stats**. Use **Run workflow** for a manual run. For a sync-only run using the checked-in `src/data/players.json` file, turn off the `refresh_stats` input. The first fetch succeeded locally and produced 484 2026–27 player rows; the GitHub runner could not connect to the NBA Stats endpoint on its first attempt.
 
 The workflow updates the Supabase player pool used by game modes; it does not deploy the website. The updater detects the NBA season from the UTC date. Set `NBA_SEASON` (for example, `2026-27`) only when intentionally running it for a different season.
 

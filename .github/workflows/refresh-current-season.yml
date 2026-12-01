@@ -5,6 +5,12 @@ on:
     # 14:00 UTC, after overnight NBA games; run during the regular-season window.
     - cron: '0 14 * 10-12,1-6 *'
   workflow_dispatch:
+    inputs:
+      refresh_stats:
+        description: Fetch new stats first (turn off to sync checked-in players.json)
+        required: true
+        type: boolean
+        default: true
 
 jobs:
   refresh:
@@ -20,8 +26,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Fetch latest regular-season player stats
+        id: fetch_stats
+        if: github.event_name == 'schedule' || inputs.refresh_stats
         run: npm run update-data
       - name: Sync current-season player pool to Supabase
+        if: steps.fetch_stats.outcome == 'success' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_stats)
         run: node scripts/sync-current-season-to-supabase.mjs
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

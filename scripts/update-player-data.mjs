@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import {
   fetchBasketballReferencePositions,
   findPositionRecord,
@@ -191,6 +191,7 @@ try {
     throw new Error(
       `Only ${players.length} players were returned; refusing to overwrite the database.`,
     );
+  await mkdir(new URL('../src/data/', import.meta.url), { recursive: true });
   await writeFile(
     new URL('../src/data/players.json', import.meta.url),
     `${JSON.stringify(players, null, 2)}\n`,

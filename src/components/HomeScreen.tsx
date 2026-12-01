@@ -36,7 +36,7 @@ const modes: Array<{
   {
     id: 'daily',
     title: 'Daily Challenge',
-    copy: 'Same pool and $150 cap for everyone today.',
+    copy: 'Same pool and 150-credit cap for everyone today.',
     icon: '🏆',
   },
   {
@@ -95,7 +95,8 @@ export function HomeScreen({
                 <span className="text-gradient">Auction</span>
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-400 md:text-base">
-                Draft a balanced starting five, stay under budget, and see how your lineup projects.
+                Draft a balanced starting five, stay within your credit budget, and see how your
+                lineup projects.
               </p>
             </div>
 

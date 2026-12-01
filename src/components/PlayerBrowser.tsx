@@ -88,8 +88,8 @@ export function PlayerBrowser({
             onChange={(event) => onSortChange(event.target.value)}
             className="rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm"
           >
-            <option value="price-desc">Price: high to low</option>
-            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Credit cost: high to low</option>
+            <option value="price-asc">Credit cost: low to high</option>
             <option value="points">Points</option>
             <option value="rebounds">Rebounds</option>
             <option value="assists">Assists</option>
@@ -112,10 +112,10 @@ export function PlayerBrowser({
         </div>
 
         <div className="mt-3 flex items-center gap-3 px-1">
-          <span className="text-xs font-bold text-slate-500">Max price ${maxPrice}</span>
+          <span className="text-xs font-bold text-slate-500">Max cost: {maxPrice} credits</span>
           <input
             type="range"
-            aria-label={`Maximum player price: $${maxPrice}`}
+            aria-label={`Maximum player cost: ${maxPrice} credits`}
             min="0"
             max="80"
             value={maxPrice}
@@ -172,7 +172,7 @@ export function PlayerBrowser({
                       </h3>
                     </div>
                     <div className="rounded-xl bg-emerald-400 px-3 py-2 text-lg font-black text-emerald-950">
-                      ${player.price}
+                      {player.price} credits
                     </div>
                   </div>
                 </div>
@@ -205,7 +205,7 @@ export function PlayerBrowser({
                     onClick={() => onSelectPlayer(player)}
                     disabled={unavailable}
                     aria-pressed={active}
-                    aria-label={`${active ? 'Remove' : 'Select'} ${player.name}, $${player.price}`}
+                    aria-label={`${active ? 'Remove' : 'Select'} ${player.name}, ${player.price} credits`}
                     className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition ${active ? 'bg-blue-500 text-white hover:bg-blue-400' : unavailable ? 'cursor-not-allowed bg-white/5 text-slate-600' : 'bg-white text-slate-950 hover:bg-blue-100'}`}
                   >
                     {active ? (

@@ -148,8 +148,8 @@ export function MobileGameControls(props: MobileGameControlsProps) {
                 onChange={(e) => props.onSortChange(e.target.value)}
                 className="mt-3 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3"
               >
-                <option value="price-desc">Price: high to low</option>
-                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Credit cost: high to low</option>
+                <option value="price-asc">Credit cost: low to high</option>
                 <option value="points">Points</option>
                 <option value="rebounds">Rebounds</option>
                 <option value="assists">Assists</option>
@@ -159,12 +159,12 @@ export function MobileGameControls(props: MobileGameControlsProps) {
               </select>
               <div className="mt-5">
                 <div className="mb-2 flex justify-between text-xs font-bold">
-                  <span>Maximum price</span>
-                  <span>${props.maxPrice}</span>
+                  <span>Maximum credit cost</span>
+                  <span>{props.maxPrice} credits</span>
                 </div>
                 <input
                   type="range"
-                  aria-label={`Maximum player price: $${props.maxPrice}`}
+                  aria-label={`Maximum player cost: ${props.maxPrice} credits`}
                   min="0"
                   max="80"
                   value={props.maxPrice}

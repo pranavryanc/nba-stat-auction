@@ -60,19 +60,19 @@ export function DesktopRosterSidebar({
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-black/20 p-3">
-              <p className="text-[10px] font-bold uppercase text-slate-500">Remaining</p>
+              <p className="text-[10px] font-bold uppercase text-slate-500">Credits left</p>
               <motion.p
                 key={remaining}
                 initial={{ scale: 1.15 }}
                 animate={{ scale: 1 }}
                 className="text-2xl font-black text-emerald-400"
               >
-                ${remaining}
+                {remaining} credits
               </motion.p>
             </div>
             <div className="rounded-xl bg-black/20 p-3">
-              <p className="text-[10px] font-bold uppercase text-slate-500">Spent</p>
-              <p className="text-2xl font-black">${spent}</p>
+              <p className="text-[10px] font-bold uppercase text-slate-500">Credits used</p>
+              <p className="text-2xl font-black">{spent} credits</p>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function DesktopRosterSidebar({
                     <p className="truncate text-sm font-bold">{player.name}</p>
                     <p className="text-xs text-slate-500">
                       {positionText(player)} · {player.teamAbbreviation}
-                      {player.season ? ` · ${player.season}` : ''} · ${player.price}
+                      {player.season ? ` · ${player.season}` : ''} · {player.price} credits
                     </p>
                   </div>
                   <button
@@ -250,7 +250,7 @@ export function MobileRosterSheet({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{player.name}</p>
                     <p className="text-xs text-slate-500">
-                      {positionText(player)} · ${player.price}
+                      {positionText(player)} · {player.price} credits
                     </p>
                   </div>
                   <button
@@ -272,12 +272,12 @@ export function MobileRosterSheet({
 
             <div className="mt-5 grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-white/5 p-3">
-                <p className="text-[10px] font-bold uppercase text-slate-500">Remaining</p>
-                <p className="text-2xl font-black text-emerald-400">${remaining}</p>
+                <p className="text-[10px] font-bold uppercase text-slate-500">Credits left</p>
+                <p className="text-2xl font-black text-emerald-400">{remaining} credits</p>
               </div>
               <div className="rounded-xl bg-white/5 p-3">
-                <p className="text-[10px] font-bold uppercase text-slate-500">Spent</p>
-                <p className="text-2xl font-black">${spent}</p>
+                <p className="text-[10px] font-bold uppercase text-slate-500">Credits used</p>
+                <p className="text-2xl font-black">{spent} credits</p>
               </div>
             </div>
 

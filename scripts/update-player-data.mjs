@@ -5,7 +5,13 @@ import {
   POSITION_ELIGIBILITY_THRESHOLD,
 } from './basketball-reference-positions.mjs';
 
-const season = '2025-26';
+const season =
+  process.env.NBA_SEASON ??
+  (() => {
+    const now = new Date();
+    const startYear = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+    return `${startYear}-${String((startYear + 1) % 100).padStart(2, '0')}`;
+  })();
 const endpoint = 'https://stats.nba.com/stats/leaguedashplayerstats';
 const headers = {
   'User-Agent':
@@ -114,9 +120,9 @@ try {
   console.log(
     `Using a ${Math.round(POSITION_ELIGIBILITY_THRESHOLD * 100)}% positional-minutes threshold for eligibility.`,
   );
-  console.log('Downloading 2025–26 NBA base statistics…');
+  console.log(`Downloading ${season} NBA base statistics…`);
   const base = await getRows('Base');
-  console.log('Downloading 2025–26 NBA advanced statistics…');
+  console.log(`Downloading ${season} NBA advanced statistics…`);
   const advanced = await getRows('Advanced');
   const advancedById = new Map(advanced.map((row) => [row.PLAYER_ID, row]));
   let positionMap = new Map();

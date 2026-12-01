@@ -18,7 +18,8 @@
     "test:e2e:ui": "playwright test --ui",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "sync-current-season": "node scripts/sync-current-season-to-supabase.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.72.0",

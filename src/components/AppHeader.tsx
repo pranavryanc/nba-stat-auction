@@ -76,7 +76,7 @@ export function AppHeader({
         <div className="flex items-center gap-2 md:gap-4">
           <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-right">
             <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-              Budget left
+              Credits left
             </p>
             <motion.p
               key={remaining}
@@ -84,7 +84,7 @@ export function AppHeader({
               animate={{ scale: 1 }}
               className={`text-lg font-black ${remaining < 20 ? 'text-rose-400' : 'text-emerald-400'}`}
             >
-              ${remaining}
+              {remaining} credits
             </motion.p>
           </div>
           <div className="min-w-[112px] rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-right sm:min-w-[150px]">

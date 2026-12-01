@@ -113,7 +113,7 @@ export function StatsPage({ players, onBack }: StatsPageProps) {
                     'Player',
                     'Season',
                     'Pos',
-                    'Price',
+                    'Credits',
                     'PTS',
                     'REB',
                     'AST',
@@ -143,10 +143,7 @@ export function StatsPage({ players, onBack }: StatsPageProps) {
                     </td>
                     <td className="whitespace-nowrap px-4">{player.season ?? '2025-26'}</td>
                     <td className="whitespace-nowrap px-4">{positionText(player)}</td>
-                    <td className="px-4">
-                      {'$'}
-                      {player.price}
-                    </td>
+                    <td className="px-4">{player.price} credits</td>
                     <td className="px-4">{player.points.toFixed(1)}</td>
                     <td className="px-4">{player.rebounds.toFixed(1)}</td>
                     <td className="px-4">{player.assists.toFixed(1)}</td>

@@ -1,0 +1,28 @@
+name: Refresh current NBA season stats
+
+on:
+  schedule:
+    # 14:00 UTC, after overnight NBA games; run during the regular-season window.
+    - cron: '0 14 * 10-12,1-6 *'
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Fetch latest regular-season player stats
+        run: npm run update-data
+      - name: Sync current-season player pool to Supabase
+        run: node scripts/sync-current-season-to-supabase.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

@@ -425,7 +425,7 @@ function App() {
     if (selected.some((p) => p.name === player.name))
       return setToast('Only one version of each player may be selected.');
     if (selected.length >= 5) return setToast('Your roster is already full.');
-    if (player.price > remaining) return setToast('That player exceeds your remaining budget.');
+    if (player.price > remaining) return setToast('That player exceeds your remaining credits.');
     const nextTeam = [...selected, player];
     if (!canStillBuildValidRoster(nextTeam))
       return setToast(
@@ -611,7 +611,7 @@ function App() {
   };
 
   const shareLineup = async () => {
-    const text = `My NBA Stat Auction lineup: ${selected.map((p) => `${p.name}${p.season ? ` (${p.season})` : ''}`).join(', ')} — $${spent}/${budget}`;
+    const text = `My NBA Stat Auction lineup: ${selected.map((p) => `${p.name}${p.season ? ` (${p.season})` : ''}`).join(', ')} — ${spent}/${budget} credits`;
     try {
       await navigator.clipboard.writeText(text);
       setToast('Lineup copied to clipboard.');
@@ -755,8 +755,8 @@ function App() {
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              <p className="text-[9px] font-bold uppercase text-slate-500">Budget</p>
-              <p className="text-xl font-black text-emerald-400">${remaining}</p>
+              <p className="text-[9px] font-bold uppercase text-slate-500">Credits left</p>
+              <p className="text-xl font-black text-emerald-400">{remaining} credits</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
               <p className="text-[9px] font-bold uppercase text-slate-500">Lineup</p>
@@ -819,17 +819,21 @@ function App() {
                 <Sparkles size={13} />
                 {mode === 'historic'
                   ? 'Historic NBA · 100 Player-Seasons'
-                  : '2025–26 Regular Season · 80-Player Pool'}
+                  : (pool[0]?.season ?? 'Current') +
+                    ' Regular Season · ' +
+                    pool.length +
+                    '-Player Pool'}
               </div>
               <h2 className="text-3xl font-black leading-tight md:text-5xl">
                 <span className="text-gradient">Draft the perfect five.</span>
                 <br />
-                Every dollar matters.
+                Every credit matters.
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">
                 Choose exactly 2 guards, 2 forwards, and 1 center. Secondary positions can satisfy
-                any eligible roster slot. Player prices equal rounded points + rebounds + assists +
-                steals + blocks. Historic Mode uses each player's statistics from the season shown.
+                any eligible roster slot. Player credit costs equal rounded points + rebounds +
+                assists + steals + blocks. Historic Mode uses each player's statistics from the
+                season shown.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:w-[520px]">
@@ -854,11 +858,11 @@ function App() {
               </div>
               <div className="glass rounded-2xl p-3 sm:p-4">
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">
-                  {mode === 'daily' ? 'Daily budget' : 'Difficulty'}
+                  {mode === 'daily' ? 'Daily credits' : 'Difficulty'}
                 </p>
                 {mode === 'daily' ? (
                   <div className="rounded-xl border border-amber-300/15 bg-amber-400/10 px-4 py-3 text-center">
-                    <p className="text-2xl font-black text-amber-200">${DAILY_BUDGET}</p>
+                    <p className="text-2xl font-black text-amber-200">{DAILY_BUDGET} credits</p>
                     <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-amber-100/70">
                       Same cap for every player
                     </p>
@@ -872,7 +876,7 @@ function App() {
                         className={`rounded-lg px-2 py-2 text-xs font-bold capitalize transition ${difficulty === d ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'}`}
                       >
                         {d}
-                        <span className="block text-[9px] opacity-70">${BUDGETS[d]}</span>
+                        <span className="block text-[9px] opacity-70">{BUDGETS[d]} credits</span>
                       </button>
                     ))}
                   </div>

@@ -188,7 +188,7 @@ export function TeamResultsModal({
                       </div>
                       <p className="mt-2 truncate text-xs font-bold">{player.name}</p>
                       <p className="text-[10px] text-slate-500">
-                        {positionText(player)} · ${player.price}
+                        {positionText(player)} · {player.price} credits
                       </p>
                     </div>
                   ))}
@@ -228,7 +228,7 @@ export function TeamResultsModal({
                           </div>
                           <p className="mt-2 truncate text-xs font-bold">{player.name}</p>
                           <p className="text-[10px] text-slate-500">
-                            {positionText(player)} · ${player.price}
+                            {positionText(player)} · {player.price} credits
                           </p>
                         </div>
                       ))}
@@ -310,7 +310,7 @@ export function TeamResultsModal({
                       Close Results
                     </button>
                     <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center text-sm text-slate-400">
-                      Today’s pool and ${dailyBudget} salary cap are the same for everyone. A new
+                      Today’s pool and {dailyBudget} credit cap are the same for everyone. A new
                       80-player pool loads automatically in{' '}
                       <span className="font-mono font-bold text-amber-200">{dailyCountdown}</span>.
                     </div>

@@ -257,6 +257,7 @@ as $$
   with one_season_per_player as (
     select distinct on (lower(ps.name)) ps.*
     from public.player_seasons ps
+    where not ps.is_current
     order by lower(ps.name), random()
   )
   select *

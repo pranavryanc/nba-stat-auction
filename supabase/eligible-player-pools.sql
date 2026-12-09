@@ -1,14 +1,4 @@
--- Phase 2: run only after the backfill workflow reports zero missing GP values.
-do $$
-begin
-  if exists (select 1 from public.player_seasons where games_played is null) then
-    raise exception 'Games-played backfill is incomplete; eligible player pools were not enabled.';
-  end if;
-end;
-$$;
-
-alter table public.player_seasons
-  alter column games_played set not null;
+-- Player-seasons without verified games-played stay NULL and are excluded by the 70% pool filters.
 
 create index if not exists player_seasons_season_team_games_idx
   on public.player_seasons (season, team_abbreviation, games_played desc);

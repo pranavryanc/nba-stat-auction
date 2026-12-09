@@ -159,6 +159,7 @@ describe('team analysis', () => {
     const benchmark = analyzeTeam(balancedTeam);
     const lowerSkillLineup = balancedTeam.map((member) => ({
       ...member,
+      id: `${member.id}-lower-skill`,
       points: member.points - 5,
       boxPlusMinus: member.boxPlusMinus - 2,
       estimatedPlusMinus: member.estimatedPlusMinus - 2,

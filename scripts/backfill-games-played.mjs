@@ -127,7 +127,9 @@ async function main() {
   if (count !== 0) {
     throw new Error(`${count} player-seasons still have no games-played value.`);
   }
-  console.log(`Backfill complete: ${totalMatched} player-seasons updated; no null GP values remain.`);
+  console.log(
+    `Backfill complete: ${totalMatched} player-seasons updated; no null GP values remain.`,
+  );
 }
 
 main().catch((error) => {

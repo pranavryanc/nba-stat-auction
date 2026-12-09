@@ -162,6 +162,8 @@ export function findPositionRecord(positionMap, playerName, teamAbbreviation = '
 
 export async function fetchBasketballReferencePositions(season, options = {}) {
   const threshold = Number(options.threshold ?? DEFAULT_THRESHOLD);
+  const attempts = Number(options.attempts ?? 3);
+  const timeoutMs = Number(options.timeoutMs ?? 30000);
   const endYear = Number(season.slice(0, 4)) + 1;
   const url = `https://www.basketball-reference.com/leagues/NBA_${endYear}_play-by-play.html`;
   const headers = {
@@ -169,11 +171,11 @@ export async function fetchBasketballReferencePositions(season, options = {}) {
     Accept: 'text/html,application/xhtml+xml',
   };
 
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     if (response.ok) return parseBasketballReferencePositions(await response.text(), threshold);
     if (response.status === 404) return new Map();
-    if (attempt === 3)
+    if (attempt === attempts)
       throw new Error(`Basketball-Reference request failed (${response.status}) for ${season}`);
     await sleep(attempt * 2000);
   }

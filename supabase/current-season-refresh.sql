@@ -32,11 +32,28 @@ volatile
 security invoker
 set search_path = public
 as $$
-  with one_season_per_player as (
-    select distinct on (lower(ps.name)) ps.*
+  with team_game_counts as (
+    select season, team_abbreviation, max(games_played) as team_games
+    from public.player_seasons
+    group by season, team_abbreviation
+  ), eligible as (
+    select ps.*
     from public.player_seasons ps
+    join team_game_counts tgc
+      on tgc.season = ps.season
+      and tgc.team_abbreviation = ps.team_abbreviation
     where not ps.is_current
-    order by lower(ps.name), random()
+      and ps.season < coalesce(
+        (select max(current_season.season)
+         from public.player_seasons current_season
+         where current_season.is_current),
+        '9999-99'
+      )
+      and ps.games_played >= ceil(tgc.team_games * 0.70)
+  ), one_season_per_player as (
+    select distinct on (lower(eligible.name)) eligible.*
+    from eligible
+    order by lower(eligible.name), random()
   )
   select *
   from one_season_per_player

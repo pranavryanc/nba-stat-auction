@@ -59,6 +59,7 @@ create table if not exists public.player_seasons (
   assists double precision not null,
   steals double precision not null,
   blocks double precision not null,
+  games_played integer not null check (games_played >= 0),
   price integer not null,
   three_point_percentage double precision not null,
   true_shooting double precision not null,
@@ -91,6 +92,8 @@ create index if not exists player_seasons_name_idx
   on public.player_seasons (name);
 create index if not exists player_seasons_position_idx
   on public.player_seasons (position);
+create index if not exists player_seasons_season_team_games_idx
+  on public.player_seasons (season, team_abbreviation, games_played desc);
 
 alter table public.app_users enable row level security;
 alter table public.high_scores enable row level security;
@@ -254,11 +257,28 @@ volatile
 security invoker
 set search_path = public
 as $$
-  with one_season_per_player as (
-    select distinct on (lower(ps.name)) ps.*
+  with team_game_counts as (
+    select season, team_abbreviation, max(games_played) as team_games
+    from public.player_seasons
+    group by season, team_abbreviation
+  ), eligible as (
+    select ps.*
     from public.player_seasons ps
+    join team_game_counts tgc
+      on tgc.season = ps.season
+      and tgc.team_abbreviation = ps.team_abbreviation
     where not ps.is_current
-    order by lower(ps.name), random()
+      and ps.season < coalesce(
+        (select max(current_season.season)
+         from public.player_seasons current_season
+         where current_season.is_current),
+        '9999-99'
+      )
+      and ps.games_played >= ceil(tgc.team_games * 0.70)
+  ), one_season_per_player as (
+    select distinct on (lower(eligible.name)) eligible.*
+    from eligible
+    order by lower(eligible.name), random()
   )
   select *
   from one_season_per_player

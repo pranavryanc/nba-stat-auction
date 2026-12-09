@@ -139,7 +139,8 @@ export function TeamResultsModal({
                         {playoffFinish}
                       </p>
                       <p className="mt-1 text-xs text-slate-400">
-                        Relative to this pool's best lineup, with star power weighted more heavily in the playoffs.
+                        Relative to this pool's best lineup, with star power weighted more heavily
+                        in the playoffs.
                       </p>
                     </div>
                   </div>

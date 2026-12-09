@@ -471,7 +471,9 @@ function App() {
       if (userEmail && !E2E_TEST_MODE) {
         const benchmarkIds = await getRatingBenchmark(gameSessionId);
         const poolById = new Map(pool.map((player) => [String(player.id), player]));
-        const serverBenchmark = (benchmarkIds ?? []).map((id) => poolById.get(id)).filter(Boolean) as Player[];
+        const serverBenchmark = (benchmarkIds ?? [])
+          .map((id) => poolById.get(id))
+          .filter(Boolean) as Player[];
         if (serverBenchmark.length !== 5) {
           throw new Error('The server championship lineup is not available in this player pool.');
         }

@@ -112,9 +112,7 @@ export function analyzeTeam(team: Player[], referenceTeam?: Player[]): TeamRepor
   const playerImpacts = team
     .map(
       (p) =>
-        p.boxPlusMinus * 0.4 +
-        p.estimatedPlusMinus * 0.4 +
-        (p.playerEfficiencyRating - 15) * 0.2,
+        p.boxPlusMinus * 0.4 + p.estimatedPlusMinus * 0.4 + (p.playerEfficiencyRating - 15) * 0.2,
     )
     .sort((a, b) => b - a);
   const overallSkill = clamp(50 + average(playerImpacts) * 6);

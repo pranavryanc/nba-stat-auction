@@ -127,6 +127,10 @@ begin
   if not found then raise exception 'Game session not found.'; end if;
   with recursive pool as materialized (
     select ps.id, ps.name, ps.price,
+      case when cardinality(coalesce(ps.eligible_positions, '{}'::text[])) = 0 then array[ps.position] else ps.eligible_positions end as positions,
+      'G' = any(case when cardinality(coalesce(ps.eligible_positions, '{}'::text[])) = 0 then array[ps.position] else ps.eligible_positions end) as can_g,
+      'F' = any(case when cardinality(coalesce(ps.eligible_positions, '{}'::text[])) = 0 then array[ps.position] else ps.eligible_positions end) as can_f,
+      'C' = any(case when cardinality(coalesce(ps.eligible_positions, '{}'::text[])) = 0 then array[ps.position] else ps.eligible_positions end) as can_c,
       ps.points * 1.8 + ps.assists * 1.5 + ps.rebounds * 1.15 + ps.steals * 2.2 + ps.blocks * 2
         + ps.true_shooting * .22 + ps.box_plus_minus * 2.4 + ps.estimated_plus_minus * 2.2 - ps.price * .12 as value,
       u.ord as original_ord
@@ -136,15 +140,20 @@ begin
     select p.* from pool p order by p.value desc, p.original_ord limit 40
   ), ordered_pool as materialized (
     select p.*, row_number() over (order by p.original_ord) as ord from top_pool p
-  ), combos(ids, last_ord, n, cost, value, names) as (
-    select '{}'::text[], 0::bigint, 0, 0, 0::float8, '{}'::text[]
+  ), combos(ids, last_ord, n, cost, value, names, g_count, f_count, c_count, gf_count, gc_count, fc_count) as (
+    select '{}'::text[], 0::bigint, 0, 0, 0::float8, '{}'::text[], 0, 0, 0, 0, 0, 0
     union all
-    select c.ids || p.id, p.ord, c.n + 1, c.cost + p.price, c.value + p.value, c.names || lower(p.name)
+    select c.ids || p.id, p.ord, c.n + 1, c.cost + p.price, c.value + p.value, c.names || lower(p.name),
+      c.g_count + p.can_g::int, c.f_count + p.can_f::int, c.c_count + p.can_c::int,
+      c.gf_count + (p.can_g or p.can_f)::int, c.gc_count + (p.can_g or p.can_c)::int,
+      c.fc_count + (p.can_f or p.can_c)::int
     from combos c join ordered_pool p on p.ord > c.last_ord and c.n < 5
       and c.cost + p.price <= s.budget and not (lower(p.name) = any(c.names))
   ), finalists as materialized (
     select c.ids, c.cost, c.value from combos c
-    where c.n = 5 and public.nba_rating_roster_valid(c.ids)
+    -- Hall's conditions exactly guarantee a 2G/2F/1C assignment.
+    where c.n = 5 and c.g_count >= 2 and c.f_count >= 2 and c.c_count >= 1
+      and c.gf_count >= 4 and c.gc_count >= 3 and c.fc_count >= 3
     order by c.value desc, c.cost desc limit 1000
   )
   select f.ids, r.raw_overall into ids, rating

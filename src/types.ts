@@ -26,6 +26,7 @@ export interface Player {
   steals: number;
   blocks: number;
   season?: string;
+  gamesPlayed?: number;
   price: number;
   threePointPercentage: number;
   trueShooting: number;

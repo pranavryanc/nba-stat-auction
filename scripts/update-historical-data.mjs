@@ -131,6 +131,7 @@ function toPlayerSeason(p, season, positionMap) {
     steals,
     blocks,
     price: Math.round(points + rebounds + assists + steals + blocks),
+    gamesPlayed: n(p.GP),
     threePointPercentage,
     trueShooting,
     offensiveRating: round1(clamp(108 + impactProxy * 1.15, 88, 132)),

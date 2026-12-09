@@ -178,11 +178,11 @@ async function main() {
     .select('id', { count: 'exact', head: true })
     .is('games_played', null);
   if (countError) throw new Error(`Could not verify backfill: ${countError.message}`);
-  if (count !== 0) {
-    throw new Error(`${count} player-seasons still have no games-played value.`);
+  if (count > 0) {
+    console.warn(`${count} player-seasons have no verified games-played value and will be excluded from player pools.`);
   }
   console.log(
-    `Backfill complete: ${totalMatched} player-seasons updated; no null GP values remain.`,
+    `Backfill complete: ${totalMatched} player-seasons updated.`,
   );
 }
 

@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 const endpoint = 'https://stats.nba.com/stats/leaguedashplayerstats';
+const espnEndpoint =
+  'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete';
 const headers = {
   'User-Agent':
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131 Safari/537.36',
@@ -62,9 +64,9 @@ async function getSeasonRows(season) {
   );
 
   let lastError;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(12000) });
       if (!response.ok) throw new Error(`NBA Stats returned HTTP ${response.status}.`);
       const json = await response.json();
       const set = json.resultSets?.[0];
@@ -74,10 +76,47 @@ async function getSeasonRows(season) {
       );
     } catch (error) {
       lastError = error;
-      if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   }
   throw lastError;
+}
+
+async function getEspnSeasonRows(season) {
+  const url = new URL(espnEndpoint);
+  url.searchParams.set('category', 'offensive');
+  url.searchParams.set('season', String(Number(season.slice(0, 4)) + 1));
+  url.searchParams.set('seasontype', '2');
+  url.searchParams.set('limit', '1000');
+  url.searchParams.set('page', '1');
+
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`ESPN returned HTTP ${response.status}.`);
+  const json = await response.json();
+  if (!Array.isArray(json.athletes) || !Array.isArray(json.categories)) {
+    throw new Error('ESPN returned an unexpected player result set.');
+  }
+  if (json.pagination?.pages > 1 || json.athletes.length < 1) {
+    throw new Error('ESPN returned an incomplete or empty player result set.');
+  }
+
+  const general = json.categories.find((category) => category.name === 'general');
+  const gamesPlayedIndex = general?.names?.indexOf('gamesPlayed') ?? -1;
+  if (gamesPlayedIndex < 0) throw new Error('ESPN did not include games played.');
+
+  return json.athletes
+    .filter(({ athlete, categories }) => athlete?.displayName && Array.isArray(categories))
+    .map(({ athlete, categories }) => {
+      const generalStats = categories.find((category) => category.name === 'general');
+      return {
+        PLAYER_NAME: athlete.displayName,
+        GP: Number(generalStats?.values?.[gamesPlayedIndex]),
+      };
+    })
+    .filter((row) => Number.isFinite(row.GP));
 }
 
 async function main() {
@@ -97,12 +136,27 @@ async function main() {
 
   let totalMatched = 0;
   for (const season of seasons) {
-    const rows = await getSeasonRows(season);
+    let rows;
+    let source = 'ESPN';
+    try {
+      rows = await getEspnSeasonRows(season);
+    } catch (espnError) {
+      source = 'NBA Stats fallback';
+      console.warn(
+        `${season}: ESPN unavailable (${espnError instanceof Error ? espnError.message : espnError}); trying NBA Stats.`,
+      );
+      rows = await getSeasonRows(season);
+    }
     const updates = rows
-      .filter((row) => Number.isInteger(Number(row.PLAYER_ID)) && Number.isFinite(Number(row.GP)))
+      .filter(
+        (row) =>
+          Number.isFinite(Number(row.GP)) &&
+          (Number.isInteger(Number(row.PLAYER_ID)) || typeof row.PLAYER_NAME === 'string'),
+      )
       .map((row) => ({
         season,
-        original_player_id: Number(row.PLAYER_ID),
+        original_player_id: Number.isInteger(Number(row.PLAYER_ID)) ? Number(row.PLAYER_ID) : null,
+        player_name: row.PLAYER_NAME ?? null,
         games_played: Number(row.GP),
       }));
 
@@ -115,7 +169,7 @@ async function main() {
       updated += Number(data ?? 0);
     }
     totalMatched += updated;
-    console.log(`${season}: updated games played for ${updated} player-seasons.`);
+    console.log(`${season}: updated games played for ${updated} player-seasons using ${source}.`);
     await new Promise((resolve) => setTimeout(resolve, 750));
   }
 

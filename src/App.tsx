@@ -10,7 +10,6 @@ import {
   getMyHighScores,
   getRatingBenchmark,
   getMyUsername,
-  registerUserEmail,
   saveGameScore,
   setMyUsername,
   type DailyLeaderboardEntry,
@@ -274,8 +273,8 @@ function App() {
     }
     let cancelled = false;
     setUsernameLoading(true);
-    Promise.all([registerUserEmail(userEmail), getMyUsername(userEmail)])
-      .then(([, savedUsername]) => {
+    getMyUsername(userEmail)
+      .then((savedUsername) => {
         if (cancelled) return;
         setUsername(savedUsername);
         setUsernameDraft(savedUsername ?? '');

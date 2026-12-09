@@ -133,22 +133,6 @@ function rowToPlayer(row: PlayerSeasonRow): Player {
   } as Player;
 }
 
-export async function registerUserEmail(email: string) {
-  if (E2E_TEST_MODE) return;
-  const client = requireSupabase();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-
-  if (!user) throw new Error('You must be signed in.');
-
-  const { error } = await client
-    .from('app_users')
-    .upsert({ email, user_id: user.id }, { onConflict: 'email', ignoreDuplicates: false });
-
-  if (error) throw error;
-}
-
 export async function getMyUsername(email: string): Promise<string | null> {
   if (E2E_TEST_MODE) return E2E_TEST_USERNAME;
   const client = requireSupabase();

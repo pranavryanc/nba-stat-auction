@@ -23,6 +23,7 @@ type PlayerSeasonRow = {
   assists: number;
   steals: number;
   blocks: number;
+  games_played: number;
   price: number;
   three_point_percentage: number;
   true_shooting: number;
@@ -66,6 +67,7 @@ function rowToPlayer(row: PlayerSeasonRow): Player {
     assists: row.assists,
     steals: row.steals,
     blocks: row.blocks,
+    gamesPlayed: row.games_played,
     price: row.price,
     threePointPercentage: row.three_point_percentage,
     trueShooting: row.true_shooting,

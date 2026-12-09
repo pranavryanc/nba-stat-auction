@@ -155,15 +155,25 @@ describe('roster validation', () => {
 });
 
 describe('team analysis', () => {
-  it('preserves the current rating calculation for a known lineup', () => {
-    const report = analyzeTeam(balancedTeam);
+  it('anchors the pool benchmark at 100 and rates other lineups against it', () => {
+    const benchmark = analyzeTeam(balancedTeam);
+    const lowerSkillLineup = balancedTeam.map((member) => ({
+      ...member,
+      points: member.points - 5,
+      boxPlusMinus: member.boxPlusMinus - 2,
+      estimatedPlusMinus: member.estimatedPlusMinus - 2,
+    }));
 
-    expect(report.overall).toBe(77);
-    expect(report.projectedWins).toBe(63);
-    expect(report.offensiveRating).toBe(117.2);
-    expect(report.defensiveRating).toBe(107.4);
-    expect(report.netRating).toBe(9.8);
-    expect(report.grade).toBe('B+');
+    const benchmarkReport = analyzeTeam(balancedTeam, balancedTeam);
+    const relativeReport = analyzeTeam(lowerSkillLineup, balancedTeam);
+
+    expect(benchmarkReport.overall).toBe(100);
+    expect(benchmarkReport.grade).toBe('A+');
+    expect(relativeReport.overall).toBeLessThan(benchmarkReport.overall);
+    expect(relativeReport.rawOverall).toBeLessThan(benchmark.rawOverall);
+    expect(benchmarkReport.categories['Team Fit']).toBeDefined();
+    expect(benchmarkReport.categories['Overall Skill']).toBeDefined();
+    expect(benchmarkReport.categories['Star Power']).toBeDefined();
   });
 
   it('keeps category ratings inside the 0-100 range', () => {

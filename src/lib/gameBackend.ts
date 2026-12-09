@@ -252,10 +252,11 @@ export async function createGameSession(
 export async function saveGameScore(args: {
   sessionId: string;
   lineup: Player[];
+  referenceLineup?: Player[];
 }): Promise<VerifiedScore> {
   if (E2E_TEST_MODE) {
     if (args.lineup.length !== 5) throw new Error('Exactly five players are required.');
-    const report = analyzeTeam(args.lineup);
+    const report = analyzeTeam(args.lineup, args.referenceLineup);
     return {
       score: report.overall,
       projected_wins: report.projectedWins,
@@ -270,7 +271,7 @@ export async function saveGameScore(args: {
     throw new Error('Exactly five players are required.');
   }
 
-  const { data, error } = await client.rpc('submit_game_score_secure', {
+  const { data, error } = await client.rpc('submit_game_score_secure_v2', {
     p_session_id: args.sessionId,
     p_player_ids: args.lineup.map((player) => String(player.id)),
   });
@@ -281,6 +282,20 @@ export async function saveGameScore(args: {
   if (!result) throw new Error('The server did not return a verified score.');
 
   return result as VerifiedScore;
+}
+
+export async function getRatingBenchmark(sessionId: string): Promise<string[] | null> {
+  if (E2E_TEST_MODE) return null;
+  const client = requireSupabase();
+  const { data, error } = await client.rpc('get_rating_benchmark_secure', {
+    p_session_id: sessionId,
+  });
+  if (error) throw new Error(`Pool benchmark could not be verified: ${error.message}`);
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result || !Array.isArray(result.player_ids) || result.player_ids.length !== 5) {
+    throw new Error('The server did not return a valid pool benchmark.');
+  }
+  return result.player_ids.map(String);
 }
 
 export async function getMyHighScores(email: string): Promise<SavedHighScore[]> {

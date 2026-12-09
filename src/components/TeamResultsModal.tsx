@@ -99,7 +99,7 @@ export function TeamResultsModal({
                   >
                     <div>
                       <p className="text-4xl font-black">{report.overall}</p>
-                      <p className="text-[10px] font-bold text-slate-500">OVERALL</p>
+                      <p className="text-[10px] font-bold text-slate-500">POOL OVR</p>
                     </div>
                   </motion.div>
                   <div>
@@ -139,7 +139,7 @@ export function TeamResultsModal({
                         {playoffFinish}
                       </p>
                       <p className="mt-1 text-xs text-slate-400">
-                        Based on regular-season projection, two-way strength, and lineup fit.
+                        Relative to this pool's best lineup, with star power weighted more heavily in the playoffs.
                       </p>
                     </div>
                   </div>

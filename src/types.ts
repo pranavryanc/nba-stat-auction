@@ -44,6 +44,8 @@ export interface Player {
 
 export interface TeamReport {
   overall: number;
+  /** Absolute lineup strength before comparing it with this pool's benchmark. */
+  rawOverall: number;
   grade: string;
   projectedWins: number;
   offensiveRating: number;

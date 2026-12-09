@@ -8,6 +8,7 @@ import {
   deleteMyAccount,
   getDailyLeaderboard,
   getMyHighScores,
+  getRatingBenchmark,
   getMyUsername,
   registerUserEmail,
   saveGameScore,
@@ -395,7 +396,7 @@ function App() {
   const centerCount = assignment.centers.length;
   const validRoster = isValidRoster(selected) && spent <= budget;
   const isIdeal = idealLineup.length === 5 && sameLineup(submittedLineup, idealLineup);
-  const idealReport = idealLineup.length === 5 ? analyzeTeam(idealLineup) : null;
+  const idealReport = idealLineup.length === 5 ? analyzeTeam(idealLineup, idealLineup) : null;
 
   const playoffFinish = report
     ? projectPlayoffFinish(
@@ -405,6 +406,8 @@ function App() {
         report.categories.Offense ?? 0,
         report.categories.Defense ?? 0,
         report.categories['Team Fit'] ?? 0,
+        report.categories['Star Power'] ?? 0,
+        isIdeal,
       )
     : null;
 
@@ -416,6 +419,8 @@ function App() {
         idealReport.categories.Offense ?? 0,
         idealReport.categories.Defense ?? 0,
         idealReport.categories['Team Fit'] ?? 0,
+        idealReport.categories['Star Power'] ?? 0,
+        true,
       )
     : null;
 
@@ -463,9 +468,18 @@ function App() {
 
     setIsSubmitting(true);
     try {
-      const ideal = findIdealLineup(pool, budget);
-      const userReport = analyzeTeam(selected);
+      let ideal = findIdealLineup(pool, budget);
+      if (userEmail && !E2E_TEST_MODE) {
+        const benchmarkIds = await getRatingBenchmark(gameSessionId);
+        const poolById = new Map(pool.map((player) => [String(player.id), player]));
+        const serverBenchmark = (benchmarkIds ?? []).map((id) => poolById.get(id)).filter(Boolean) as Player[];
+        if (serverBenchmark.length !== 5) {
+          throw new Error('The server championship lineup is not available in this player pool.');
+        }
+        ideal = serverBenchmark;
+      }
       const perfect = sameLineup(selected, ideal);
+      const userReport = analyzeTeam(selected, ideal);
       const submitted = [...selected];
 
       setSubmittedLineup(submitted);
@@ -477,6 +491,7 @@ function App() {
         const verified = await saveGameScore({
           sessionId: gameSessionId,
           lineup: submitted,
+          referenceLineup: ideal,
         });
 
         if (

@@ -45,13 +45,18 @@ export function projectPlayoffFinish(
   offense: number,
   defense: number,
   fit: number,
+  starPower: number,
+  isChampionshipBenchmark = false,
 ): PlayoffFinish {
+  if (isChampionshipBenchmark) return 'NBA Champion';
+
   const playoffStrength =
-    overall * 0.28 +
-    offense * 0.17 +
-    defense * 0.25 +
-    fit * 0.15 +
-    clamp(50 + netRating * 4) * 0.15;
+    overall * 0.2 +
+    offense * 0.14 +
+    defense * 0.16 +
+    fit * 0.2 +
+    starPower * 0.2 +
+    clamp(50 + netRating * 4) * 0.1;
 
   // Middle-ground postseason model:
   // deep runs require a legitimately strong regular season and playoff profile,
@@ -71,7 +76,7 @@ export function projectPlayoffFinish(
   return 'Missed Playoffs';
 }
 
-export function analyzeTeam(team: Player[]): TeamReport {
+export function analyzeTeam(team: Player[], referenceTeam?: Player[]): TeamReport {
   const avgPoints = average(team.map((p) => p.points));
   const avgAssistPct = average(team.map((p) => p.assistPercentage));
   const avgReboundPct = average(team.map((p) => p.reboundPercentage));
@@ -103,6 +108,17 @@ export function analyzeTeam(team: Player[]): TeamReport {
   );
 
   const defense = clamp(70 + (114 - avgDefensiveRating) * 2.4 + (avgStocksPct - 3) * 3);
+
+  const playerImpacts = team
+    .map(
+      (p) =>
+        p.boxPlusMinus * 0.4 +
+        p.estimatedPlusMinus * 0.4 +
+        (p.playerEfficiencyRating - 15) * 0.2,
+    )
+    .sort((a, b) => b - a);
+  const overallSkill = clamp(50 + average(playerImpacts) * 6);
+  const starPower = clamp(50 + (playerImpacts[0] ?? 0) * 5 + (playerImpacts[1] ?? 0) * 2);
 
   const assignedRoster = rosterAssignment(team);
   const guards = assignedRoster.guards.length;
@@ -154,16 +170,29 @@ export function analyzeTeam(team: Player[]): TeamReport {
 
   const defenseCategory = clamp(defense * 0.78 + rebounding * 0.14 + size * 0.08);
 
-  const overall = Math.round(
+  const rawOverall = Math.round(
     clamp(
-      offense * 0.3 +
-        defenseCategory * 0.25 +
-        playmaking * 0.125 +
-        rebounding * 0.1 +
-        spacing * 0.1 +
-        fit * 0.125,
+      offense * 0.25 +
+        defenseCategory * 0.22 +
+        overallSkill * 0.18 +
+        fit * 0.22 +
+        playmaking * 0.05 +
+        rebounding * 0.04 +
+        spacing * 0.04,
     ),
   );
+  const benchmarkOverall = referenceTeam
+    ? sameLineup(team, referenceTeam)
+      ? rawOverall
+      : analyzeTeam(referenceTeam).rawOverall
+    : rawOverall;
+  // Every pool's best feasible lineup anchors the scale at 100. Other lineups
+  // are rated by how far their absolute strength falls below that benchmark.
+  const overall = referenceTeam
+    ? sameLineup(team, referenceTeam)
+      ? 100
+      : Math.min(99, clamp(100 - Math.max(0, benchmarkOverall - rawOverall) * 4))
+    : rawOverall;
 
   const offensiveRating = Math.round((104 + offense * 0.18) * 10) / 10;
   const defensiveRating = Math.round((121 - defenseCategory * 0.17) * 10) / 10;
@@ -178,21 +207,10 @@ export function analyzeTeam(team: Player[]): TeamReport {
   const rawProjectedWins = expectedWinPct * 82;
   const baseProjectedWins = 41 + (rawProjectedWins - 41) * 0.85;
 
-  const starPlayers = team.filter(
-    (p) => p.boxPlusMinus >= 5 || p.estimatedPlusMinus >= 5 || p.playerEfficiencyRating >= 22,
-  ).length;
+  // Individual stars matter more in the playoffs than in the 82-game projection.
+  const starPowerAdjustment = clamp((starPower - 65) * 0.025, 0, 0.75);
 
-  const superstarPlayers = team.filter(
-    (p) => p.boxPlusMinus >= 8 || p.estimatedPlusMinus >= 8 || p.playerEfficiencyRating >= 27,
-  ).length;
-
-  // Star power helps, but cannot inflate a record by itself.
-  const starPowerAdjustment = Math.min(1.5, starPlayers * 0.35 + superstarPlayers * 0.3);
-
-  const individualImpactScores = team.map(
-    (p) =>
-      p.boxPlusMinus * 0.45 + p.estimatedPlusMinus * 0.35 + (p.playerEfficiencyRating - 15) * 0.2,
-  );
+  const individualImpactScores = playerImpacts;
 
   const weakestPlayerImpact = Math.min(...individualImpactScores);
 
@@ -247,10 +265,12 @@ export function analyzeTeam(team: Player[]): TeamReport {
   const cats = {
     Offense: offense,
     Defense: defenseCategory,
+    'Overall Skill': overallSkill,
     Playmaking: playmaking,
     Rebounding: rebounding,
     Spacing: spacing,
     'Team Fit': fit,
+    'Star Power': starPower,
   };
 
   Object.entries(cats)
@@ -275,6 +295,7 @@ export function analyzeTeam(team: Player[]): TeamReport {
 
   return {
     overall,
+    rawOverall,
     grade: grade(overall),
     projectedWins,
     offensiveRating,

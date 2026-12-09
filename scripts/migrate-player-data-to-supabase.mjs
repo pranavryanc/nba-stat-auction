@@ -61,6 +61,7 @@ function toRow(player, sourceFile, currentKeys) {
     assists: required(player.assists, 'assists', player),
     steals: required(player.steals, 'steals', player),
     blocks: required(player.blocks, 'blocks', player),
+    games_played: required(player.gamesPlayed, 'gamesPlayed', player),
     price: required(player.price, 'price', player),
     three_point_percentage: required(player.threePointPercentage, 'threePointPercentage', player),
     true_shooting: required(player.trueShooting, 'trueShooting', player),

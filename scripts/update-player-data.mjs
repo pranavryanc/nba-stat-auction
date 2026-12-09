@@ -316,6 +316,7 @@ try {
         steals,
         blocks,
         season,
+        gamesPlayed: n(p.GP),
         price: Math.round(points + rebounds + assists + steals + blocks),
         threePointPercentage: round1(pct(p.FG3_PCT)),
         trueShooting: round1(pct(a.TS_PCT)),

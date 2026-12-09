@@ -27,10 +27,18 @@ begin
   from jsonb_to_recordset(p_rows) as updates(
     season text,
     original_player_id bigint,
+    player_name text,
     games_played integer
   )
   where ps.season = updates.season
-    and ps.original_player_id = updates.original_player_id
+    and (
+      (updates.original_player_id is not null and ps.original_player_id = updates.original_player_id)
+      or (
+        updates.original_player_id is null
+        and updates.player_name is not null
+        and lower(btrim(ps.name)) = lower(btrim(updates.player_name))
+      )
+    )
     and updates.games_played >= 0;
 
   get diagnostics updated_count = row_count;

@@ -140,20 +140,20 @@ begin
     select p.* from pool p order by p.value desc, p.original_ord limit 40
   ), ordered_pool as materialized (
     select p.*, row_number() over (order by p.original_ord) as ord from top_pool p
-  ), combos(ids, last_ord, n, cost, value, names, g_count, f_count, c_count, gf_count, gc_count, fc_count) as (
-    select '{}'::text[], 0::bigint, 0, 0, 0::float8, '{}'::text[], 0, 0, 0, 0, 0, 0
+  ), combos(ids, last_ord, n, cost, value, names, g_count, f_count, c_count, gf_count, gc_count, fc_count, eligible_count) as (
+    select '{}'::text[], 0::bigint, 0, 0, 0::float8, '{}'::text[], 0, 0, 0, 0, 0, 0, 0
     union all
     select c.ids || p.id, p.ord, c.n + 1, c.cost + p.price, c.value + p.value, c.names || lower(p.name),
       c.g_count + p.can_g::int, c.f_count + p.can_f::int, c.c_count + p.can_c::int,
       c.gf_count + (p.can_g or p.can_f)::int, c.gc_count + (p.can_g or p.can_c)::int,
-      c.fc_count + (p.can_f or p.can_c)::int
+      c.fc_count + (p.can_f or p.can_c)::int, c.eligible_count + (p.can_g or p.can_f or p.can_c)::int
     from combos c join ordered_pool p on p.ord > c.last_ord and c.n < 5
       and c.cost + p.price <= s.budget and not (lower(p.name) = any(c.names))
   ), finalists as materialized (
     select c.ids, c.cost, c.value from combos c
     -- Hall's conditions exactly guarantee a 2G/2F/1C assignment.
     where c.n = 5 and c.g_count >= 2 and c.f_count >= 2 and c.c_count >= 1
-      and c.gf_count >= 4 and c.gc_count >= 3 and c.fc_count >= 3
+      and c.gf_count >= 4 and c.gc_count >= 3 and c.fc_count >= 3 and c.eligible_count >= 5
     order by c.value desc, c.cost desc limit 1000
   )
   select f.ids, r.raw_overall into ids, rating
